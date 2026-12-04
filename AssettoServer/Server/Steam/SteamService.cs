@@ -41,7 +41,11 @@ public class SteamService : BackgroundService
 
         try
         {
-            SteamServer.Init(AppId, serverInit);
+            // Do not call Init again after an in-process server restart
+            if (!SteamServer.IsValid)
+            {
+                SteamServer.Init(AppId, serverInit);
+            }
         }
         catch (Exception ex)
         {

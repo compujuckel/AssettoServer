@@ -35,6 +35,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Systemd;
 using Prometheus;
 using Qmmands;
 
@@ -66,6 +67,8 @@ public class Startup
         builder.RegisterType<FileBasedUserGroupProvider>().AsSelf().As<IUserGroupProvider>().As<IHostedService>().SingleInstance();
         builder.RegisterType<SignalHandler>().AsSelf().As<IHostedService>().SingleInstance();
         builder.RegisterType<HttpInfoCache>().AsSelf().As<IHostedService>().SingleInstance();
+        builder.RegisterType<SystemdNotifyService>().AsSelf().As<IHostedService>().SingleInstance();
+        builder.RegisterType<SystemdLifecycle>().AsSelf().As<IHostedService>().SingleInstance();
         RegisterLegacyPluginInterface();
         RegisterSteam();
         RegisterRcon();
@@ -159,6 +162,20 @@ public class Startup
             options.ServicesStartConcurrently = false;
             // Same for shutdown, otherwise we might not get the server shutdown chat message out
             options.ServicesStopConcurrently = false;
+        });
+        // We are not using AddSystemd because we cannot use that lifetime as-is:
+        // When using Program.RestartServer it would send STOPPING=1 to systemd.
+        // systemd docs say:
+        // Starting with version 259, transitioning to the STOPPING state is final and cannot be
+        // undone with another notification. If after sending "STOPPING=1" the service doesn't terminate within the stop
+        // timeout, all remaining processes in the unit will be killed. 
+        services.AddSingleton<ISystemdNotifier>(_ =>
+        {
+            var notifier = new SystemdNotifier();
+            // .NET would clear the env var here so it is not inherited to child processes.
+            // In our case that would be bad because it would be gone after an in-process server restart
+            // Environment.SetEnvironmentVariable("NOTIFY_SOCKET", null);
+            return notifier;
         });
         services.AddCors(options =>
         {

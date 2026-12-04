@@ -51,6 +51,7 @@ public static class Program
 
     public static bool IsContentManager { get; private set; }
     public static ConfigurationLocations? ConfigurationLocations { get; private set; }
+    public static bool IsRestarting { get; private set; }
     
     private static bool _loadPluginsFromWorkdir;
     private static TaskCompletionSource<StartOptions> _restartTask = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -204,6 +205,7 @@ public static class Program
                 await serverTask;
 
                 startOptions = await _restartTask.Task;
+                IsRestarting = false;
             }
             else break;
         }
@@ -215,6 +217,7 @@ public static class Program
         string? entryListPath = null,
         PortOverrides? portOverrides = null)
     {
+        IsRestarting = true;
         Log.Information("Initiated in-process server restart");
         _restartTask.SetResult(new StartOptions
         {

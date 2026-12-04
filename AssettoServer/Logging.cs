@@ -4,6 +4,7 @@ using Serilog;
 using Serilog.Enrichers.Sensitive;
 using Serilog.Events;
 using Serilog.Sinks.Grafana.Loki;
+using Serilog.Sinks.Journald;
 using Serilog.Templates;
 
 namespace AssettoServer;
@@ -63,8 +64,14 @@ internal static class Logging
                 o.MaskingOperators = [new IpAddressMaskingOperator()];
             });
         }
-        
-        loggerConfiguration.WriteTo.Async(a =>
+
+        if (SerilogJournaldSink.IsStderrConnectedToJournal())
+        {
+            loggerConfiguration.WriteTo.Journald();
+        }
+        else
+        {
+            loggerConfiguration.WriteTo.Async(a =>
             {
                 if (isContentManager)
                 {
@@ -75,8 +82,10 @@ internal static class Logging
                 {
                     a.Console();
                 }
-            })
-            .WriteTo.File($"logs/{logPrefix}-.txt", rollingInterval: RollingInterval.Day);
+            });
+        }
+        
+        loggerConfiguration.WriteTo.File($"logs/{logPrefix}-.txt", rollingInterval: RollingInterval.Day);
 
         if (useVerboseLogging)
             loggerConfiguration.MinimumLevel.Verbose();

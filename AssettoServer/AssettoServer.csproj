@@ -33,6 +33,7 @@
         <PackageReference Include="Autofac.Extensions.DependencyInjection"/>
         <PackageReference Include="CommunityToolkit.Common"/>
         <PackageReference Include="CommunityToolkit.Mvvm"/>
+        <PackageReference Include="compujuckel.Serilog.Sinks.Journald" />
         <PackageReference Include="DotNext.IO"/>
         <PackageReference Include="DotNext.Unsafe"/>
         <PackageReference Include="ErrorProne.NET.CoreAnalyzers">
@@ -90,6 +91,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <!--<ProjectReference Include="..\..\Serilog.Sinks.Journald\Serilog.Sinks.Journald\Serilog.Sinks.Journald.csproj" />-->
         <ProjectReference Include="..\AssettoServer.Shared\AssettoServer.Shared.csproj">
             <PrivateAssets>all</PrivateAssets>
         </ProjectReference>

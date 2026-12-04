@@ -8,7 +8,8 @@
     <PackageVersion Include="compujuckel.EmbeddedResourceAccessGenerator" Version="2.0.0" />
     <PackageVersion Include="CommunityToolkit.Common" Version="8.4.2" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="DotNext.IO" Version="6.10.0" />
+    <PackageVersion Include="compujuckel.Serilog.Sinks.Journald" Version="1.1.0" />
+    <PackageVersion Include="DotNext.IO" Version="6.12.2" />
     <PackageVersion Include="DotNext.Unsafe" Version="6.10.0" />
     <PackageVersion Include="ErrorProne.NET.CoreAnalyzers" Version="0.9.0-beta.4" />
     <PackageVersion Include="ErrorProne.NET.Structs" Version="0.6.1-beta.1" />

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using AssettoServer.Server;
+using AssettoServer.Server.Configuration;
 using Humanizer;
 using JetBrains.Annotations;
 using ReplayPlugin.Data;
@@ -10,7 +11,7 @@ namespace ReplayPlugin;
 
 public class ReplaySegmentManager
 {
-    private static readonly string SegmentPath = Path.Join("cache", "replay", Guid.NewGuid().ToString());
+    private static readonly string SegmentPath = Path.Join(ConfigurationLocations.CacheDirectory, "replay", Guid.NewGuid().ToString());
     
     private readonly ReplayConfiguration _configuration;
     private readonly SessionManager _sessionManager;

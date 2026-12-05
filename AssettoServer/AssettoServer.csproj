@@ -7,7 +7,8 @@
         <SelfContained Condition="'$(Configuration)' == 'Release'">true</SelfContained>
         <DebugType>embedded</DebugType>
         <Nullable>enable</Nullable>
-        <PublishDir>..\out-$(RuntimeIdentifier)\</PublishDir>
+        <PublishBaseDir>..\out-$(RuntimeIdentifier)\</PublishBaseDir>
+        <PublishDir>$(PublishBaseDir)</PublishDir>
         <NoWarn>ERP022,EPC12,EPC20</NoWarn>
         <Platforms>AnyCPU</Platforms>
         <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' AND $([MSBuild]::IsOsPlatform('Windows')) AND '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X64' ">win-x64</RuntimeIdentifier>

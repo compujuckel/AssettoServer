@@ -1,10 +1,20 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 
 namespace AssettoServer.Server.Configuration;
 
 public class ConfigurationLocations
 {
-    public required string BaseFolder { get; init; }
+    private static readonly string? EnvStateDirectory = Environment.GetEnvironmentVariable("STATE_DIRECTORY");
+    private static readonly string? EnvCacheDirectory = Environment.GetEnvironmentVariable("CACHE_DIRECTORY");
+    private static readonly string? EnvLogsDirectory = Environment.GetEnvironmentVariable("LOGS_DIRECTORY");
+    private static readonly string? EnvConfigurationDirectory = Environment.GetEnvironmentVariable("CONFIGURATION_DIRECTORY");
+
+    public static readonly string CrashDirectory = string.IsNullOrEmpty(EnvLogsDirectory) ? "crash" : Path.Join(EnvLogsDirectory, "crash");
+    public static readonly string LogsDirectory = string.IsNullOrEmpty(EnvLogsDirectory) ? "logs" : EnvLogsDirectory;
+    public static readonly string CacheDirectory = string.IsNullOrEmpty(EnvCacheDirectory) ? "cache" : EnvCacheDirectory;
+    
+    public required string ConfigurationDirectory { get; init; }
     public required string ServerCfgPath { get; init; }
     public required string EntryListPath { get; init; }
     public required string ExtraCfgPath { get; init; }
@@ -14,7 +24,20 @@ public class ConfigurationLocations
 
     public static ConfigurationLocations FromOptions(string? preset, string? serverCfgPath, string? entryListPath)
     {
-        var baseFolder = string.IsNullOrEmpty(preset) ? "cfg" : Path.Join("presets", preset);
+        if (!string.IsNullOrEmpty(EnvStateDirectory))
+        {
+            Directory.SetCurrentDirectory(EnvStateDirectory);
+        }
+        
+        string baseFolder;
+        if (!string.IsNullOrEmpty(EnvConfigurationDirectory))
+        {
+            baseFolder = string.IsNullOrEmpty(preset) ? EnvConfigurationDirectory : Path.Join(EnvConfigurationDirectory, preset);
+        }
+        else
+        {
+            baseFolder = string.IsNullOrEmpty(preset) ? "cfg" : Path.Join("presets", preset);
+        }
 
         if (string.IsNullOrEmpty(entryListPath))
         {
@@ -32,7 +55,7 @@ public class ConfigurationLocations
 
         return new ConfigurationLocations
         {
-            BaseFolder = baseFolder,
+            ConfigurationDirectory = baseFolder,
             ServerCfgPath = serverCfgPath,
             EntryListPath = entryListPath,
             ExtraCfgPath = Path.Join(baseFolder, "extra_cfg.yml"),
@@ -46,6 +69,6 @@ public class ConfigurationLocations
     {
         return string.IsNullOrEmpty(trackLayout)
             ? Path.Join("content", "tracks", track, "data", "drs_zones.ini")
-            : Path.Join("content","tracks", track, trackLayout, "data","drs_zones.ini");
+            : Path.Join("content", "tracks", track, trackLayout, "data","drs_zones.ini");
     }
 }

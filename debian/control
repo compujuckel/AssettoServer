@@ -1,0 +1,21 @@
+Source: assetto-server
+Section: games
+Priority: optional
+Maintainer: compujuckel <info@assettoserver.org>
+Build-Depends: debhelper-compat (= 13),
+               dotnet-sdk-11.0,
+               patchelf
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://assettoserver.org
+
+Package: assetto-server
+Architecture: amd64 arm64
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         aspnetcore-runtime-11.0
+Description: Custom Assetto Corsa server with focus on freeroam
+ AssettoServer is a custom game server for Assetto Corsa developed with
+ freeroam in mind. It fixes various security issues of the default game
+ server and adds features such as AI traffic, dynamic weather and a
+ flexible plugin system.

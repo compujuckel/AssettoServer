@@ -1,0 +1,22 @@
+# steamclient.so is a proprietary Valve binary with statically embedded libraries; it cannot be rebuilt
+assetto-server: embedded-library expat [usr/lib/assetto-server/steamclient.so]
+assetto-server: embedded-library libjpeg [usr/lib/assetto-server/steamclient.so]
+assetto-server: embedded-library libpng [usr/lib/assetto-server/steamclient.so]
+assetto-server: embedded-library taglib [usr/lib/assetto-server/steamclient.so]
+assetto-server: embedded-library zlib [usr/lib/assetto-server/steamclient.so]
+
+# See above, not touching these
+assetto-server: unstripped-binary-or-object [usr/lib/assetto-server/libsteam_api.so]
+assetto-server: unstripped-binary-or-object [usr/lib/assetto-server/steamclient.so]
+
+# AssettoServer is a .NET apphost, not a C/C++ binary, so fortify does not apply
+assetto-server: hardening-no-fortify-functions
+
+# Stripping this section makes the apphost crash
+assetto-server: binary-has-unneeded-section .comment [usr/lib/assetto-server/AssettoServer]
+
+# steam_appid.txt and wwwroot/README.txt are flagged as documentation, but they aren't
+assetto-server: package-contains-documentation-outside-usr-share-doc
+
+# Plugin static assets are served from <plugin dir>/wwwroot and must stay with the plugin
+assetto-server: image-file-in-usr-lib

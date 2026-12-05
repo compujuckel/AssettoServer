@@ -58,8 +58,8 @@ public class AiSplineLocator
         }
         
         var cacheKey = GenerateCacheKey(mapAiBasePath, _configuration.Extra.AiParams.LaneWidthMeters,  _configuration.Extra.AiParams.TwoWayTraffic);
-        Directory.CreateDirectory("cache");
-        var cachePath = Path.Join("cache", $"{cacheKey}.aic");
+        Directory.CreateDirectory(ConfigurationLocations.CacheDirectory);
+        var cachePath = Path.Join(ConfigurationLocations.CacheDirectory, $"{cacheKey}.aic");
         if (!File.Exists(cachePath))
         {
             Log.Information("Cached AI spline not found. Generating cache...");

@@ -1,0 +1,22 @@
+[Unit]
+Description=AssettoServer (preset %i)
+After=network-online.target
+Wants=network-online.target
+Documentation=https://assettoserver.org/
+
+[Service]
+Type=notify
+User=%p
+Group=%p
+ExecStart=/usr/lib/%p/AssettoServer --preset %i
+WorkingDirectory=/var/lib/%p
+ConfigurationDirectory=%p
+StateDirectory=%p
+LogsDirectory=%p
+CacheDirectory=%p
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+DefaultInstance=default

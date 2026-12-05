@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AssettoServer.Server.Configuration;
+using AssettoServer.Server.Configuration.Extra;
 using AssettoServer.Server.Plugin;
 using AssettoServer.Utils;
 using Autofac.Extensions.DependencyInjection;
@@ -79,6 +80,7 @@ public static class Program
 
         rootCommand.Subcommands.Add(FastLaneCommand.CreateCommand());
         rootCommand.Subcommands.Add(CreateGenerateConfigCommand());
+        rootCommand.Subcommands.Add(CreateNewPresetCommand());
 
         rootCommand.SetAction(async (parseResult, _) =>
         {
@@ -138,6 +140,65 @@ public static class Program
         });
 
         return command;
+    }
+
+    private static Command CreateNewPresetCommand()
+    {
+        var nameArgument = new Argument<string>("name") { Description = "Name of the new preset", Arity = ArgumentArity.ExactlyOne };
+        var pathOption = new Option<string?>("--path") { Description = "Directory to create the preset in (default: presets)" };
+
+        var command = new Command("new-preset", "Create a new configuration preset with the default server configuration, entry list and extra configuration");
+        command.Arguments.Add(nameArgument);
+        command.Options.Add(pathOption);
+
+        command.SetAction((parseResult, _) =>
+        {
+            var result = CreateNewPreset(
+                parseResult.GetRequiredValue(nameArgument),
+                parseResult.GetValue(pathOption) ?? "presets");
+            return Task.FromResult(result);
+        });
+
+        return command;
+    }
+
+    private static int CreateNewPreset(string name, string path)
+    {
+        Logging.CreateLogger(IsContentManager, name, false);
+
+        var presetDirectory = Path.Join(path, name);
+        if (Directory.Exists(presetDirectory) && Directory.EnumerateFileSystemEntries(presetDirectory).Any())
+        {
+            Log.Error("Preset directory {Path} already exists and is not empty", presetDirectory);
+            return 1;
+        }
+
+        Directory.CreateDirectory(presetDirectory);
+
+        var serverCfgPath = Path.Join(presetDirectory, "server_cfg.ini");
+        using (var serverCfg = EmbeddedResources.Configuration.Server_cfg.Ini.GetStream())
+        using (var outFile = File.Create(serverCfgPath))
+        {
+            serverCfg.CopyTo(outFile);
+        }
+
+        var entryListPath = Path.Join(presetDirectory, "entry_list.ini");
+        using (var entryList = EmbeddedResources.Configuration.Entry_list.Ini.GetStream())
+        using (var outFile = File.Create(entryListPath))
+        {
+            entryList.CopyTo(outFile);
+        }
+
+        var extraCfgPath = Path.Join(presetDirectory, "extra_cfg.yml");
+        var extraCfgSchemaPath = ConfigurationSchemaGenerator.WriteExtraCfgSchema();
+        using (var extraCfg = File.CreateText(extraCfgPath))
+        {
+            ConfigurationSchemaGenerator.WriteModeLine(extraCfg, presetDirectory, extraCfgSchemaPath);
+            new ACExtraConfiguration().ToStream(extraCfg);
+        }
+
+        Log.Information("Preset {Name} created in {Path}", name, presetDirectory);
+        return 0;
     }
 
     private static void GenerateConfigs(string? preset, string? serverCfgPath, string? entryListPath, bool loadPluginsFromWorkdir)

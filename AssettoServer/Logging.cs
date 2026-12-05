@@ -1,4 +1,6 @@
-﻿using AssettoServer.Server.Configuration.Extra;
+﻿using System.IO;
+using AssettoServer.Server.Configuration;
+using AssettoServer.Server.Configuration.Extra;
 using AssettoServer.Utils;
 using Serilog;
 using Serilog.Enrichers.Sensitive;
@@ -85,7 +87,7 @@ internal static class Logging
             });
         }
         
-        loggerConfiguration.WriteTo.File($"logs/{logPrefix}-.txt", rollingInterval: RollingInterval.Day);
+        loggerConfiguration.WriteTo.File(Path.Join(ConfigurationLocations.LogsDirectory, $"{logPrefix}-.txt"), rollingInterval: RollingInterval.Day);
 
         if (useVerboseLogging)
             loggerConfiguration.MinimumLevel.Verbose();

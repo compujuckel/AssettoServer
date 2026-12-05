@@ -1,0 +1,5 @@
+assetto-server (0.0.55~pre42) unstable; urgency=medium
+
+  * Initial Debian packaging.
+
+ -- compujuckel <info@assettoserver.org>  Fri, 04 Dec 2026 21:39:00 +0000

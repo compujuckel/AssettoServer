@@ -2,10 +2,6 @@ using System.Text;
 using AssettoServer.Network.ClientMessages;
 using AssettoServer.Utils;
 using AutoModerationPlugin.Packets;
-using BenchmarkDotNet.Attributes;
-using BenchmarkDotNet.Configs;
-using BenchmarkDotNet.Jobs;
-using BenchmarkDotNet.Running;
 using FastTravelPlugin.Packets;
 using TagModePlugin.Packets;
 using VotingPresetPlugin.Preset;
@@ -112,19 +108,6 @@ public class CSPXxHash3MigrationTests
         }
     }
 
-    [Test]
-    public void Hash64_BenchmarkManagedAndNativePerformance()
-    {
-#if DEBUG
-        Assert.Ignore("BenchmarkDotNet requires optimized assemblies; run this test with -c Release.");
-#endif
-        var config = ManualConfig.Create(DefaultConfig.Instance)
-            .AddJob(Job.ShortRun);
-        var summary = BenchmarkRunner.Run<CSPXxHash3Benchmarks>(config);
-        Assert.That(summary.HasCriticalValidationErrors, Is.False);
-        Assert.That(summary.Reports.Count(report => report.ResultStatistics != null), Is.EqualTo(6));
-    }
-
     private static byte[] CreateInput(int length)
     {
         byte[] input = new byte[length];
@@ -153,27 +136,4 @@ public class CSPXxHash3MigrationTests
 
         return result.AsSpan(0, position).ToArray();
     }
-}
-
-[MemoryDiagnoser]
-public class CSPXxHash3Benchmarks
-{
-    [Params(53, 129, 4097)]
-    public int Length { get; set; }
-
-    private byte[] _input = null!;
-
-    [GlobalSetup]
-    public void SetUp()
-    {
-        _input = new byte[Length];
-        for (int i = 0; i < _input.Length; i++)
-            _input[i] = (byte)(i * 31);
-    }
-
-    [Benchmark(Baseline = true)]
-    public long Native() => LegacyCppCSPXxHash3.Hash64(_input);
-
-    [Benchmark]
-    public long Managed() => CSPXxHash3.Hash64(_input);
 }

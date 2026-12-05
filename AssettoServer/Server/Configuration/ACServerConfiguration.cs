@@ -56,7 +56,7 @@ public partial class ACServerConfiguration
     public ACServerConfiguration(string? preset, ConfigurationLocations locations, bool loadPluginsFromWorkdir, PortOverrides? portOverrides)
     {
         Preset = preset;
-        BaseFolder = locations.BaseFolder;
+        BaseFolder = locations.ConfigurationDirectory;
         LoadPluginsFromWorkdir = loadPluginsFromWorkdir;
         Server = LoadServerConfiguration(locations.ServerCfgPath, portOverrides);
         EntryList = LoadEntryList(locations.EntryListPath);

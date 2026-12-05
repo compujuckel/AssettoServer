@@ -1,0 +1,35 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: AssettoServer
+Source: https://github.com/compujuckel/AssettoServer
+
+Files: *
+Copyright: Copyright (C)  2026 Niewiarowski, compujuckel
+License: AGPL-3+
+
+Files: usr/lib/assettoserver/libsteam_api.so usr/lib/assettoserver/steamclient.so
+Copyright: Valve Corporation
+License: Steamworks-SDK
+ This package redistributes proprietary binaries of the Steamworks SDK
+ by Valve Corporation. These files are not covered by the GNU AGPL and
+ are not part of the AGPL-licensed AssettoServer code. They are included
+ in this package under the terms of the Steamworks SDK License, which
+ applies to them separately.
+ .
+ Under the additional permission for the Steamworks SDK granted in section 7
+ of the GNU AGPL version 3 (see README.md of the AssettoServer source), the
+ licensors of AssettoServer permit conveying works that link or combine
+ AssettoServer with the Steamworks SDK.
+
+License: AGPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU Affero General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU Affero General Public License for more details.
+ .
+ On Debian systems, the complete text of the GNU Affero General Public
+ License version 3 can be found in /usr/share/common-licenses/AGPL-3.

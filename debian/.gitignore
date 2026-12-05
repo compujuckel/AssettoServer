@@ -1,0 +1,9 @@
+.debhelper/
+/assetto-server/
+/publish/
+/generated/
+/files
+/*.substvars
+/*.debhelper.log
+/*.debhelper
+/debhelper-build-stamp

@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using AssettoServer.Server.Configuration;
@@ -51,7 +51,7 @@ public static partial class CrashReportHelper
         }
 
         var pluginConfigFiles = new List<Attachment>();
-        foreach (var file in Directory.EnumerateFiles(locations.BaseFolder, "plugin_*.yml"))
+        foreach (var file in Directory.EnumerateFiles(locations.ConfigurationDirectory, "plugin_*.yml"))
         {
             pluginConfigFiles.Add(new Attachment
             {
@@ -61,11 +61,11 @@ public static partial class CrashReportHelper
             });
         }
         
-        Directory.CreateDirectory("crash");
+        Directory.CreateDirectory(ConfigurationLocations.CrashDirectory);
         var filename = $"crash_{DateTime.Now:yyyyMMdd_HHmmss}.txt";
         var result = template.Render(new
         {
-            Timestamp = DateTime.Now.ToString("g"),
+            Timestamp = DateTime.Now.ToString("g", CultureInfo.InvariantCulture),
             ServerVersion = ThisAssembly.AssemblyInformationalVersion,
             OsVersion = Environment.OSVersion.VersionString,
             CpuArchitecture = RuntimeInformation.ProcessArchitecture,
@@ -98,7 +98,7 @@ public static partial class CrashReportHelper
             }.Concat(pluginConfigFiles)
         });
 
-        var path = Path.Join("crash", filename);
+        var path = Path.Join(ConfigurationLocations.CrashDirectory, filename);
         File.WriteAllText(path, result);
         return Path.GetFullPath(path);
     }

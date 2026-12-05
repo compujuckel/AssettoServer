@@ -1,0 +1,65 @@
+#!/usr/bin/make -f
+
+export DOTNET_CLI_TELEMETRY_OPTOUT = 1
+export DOTNET_NOLOGO = 1
+
+include /usr/share/dpkg/architecture.mk
+include /usr/share/dpkg/pkg-info.mk
+
+ifeq ($(DEB_HOST_ARCH),amd64)
+DOTNET_RID := linux-x64
+else ifeq ($(DEB_HOST_ARCH),arm64)
+DOTNET_RID := linux-arm64
+else
+$(error Unsupported architecture $(DEB_HOST_ARCH))
+endif
+
+PUBLISH_DIR := $(CURDIR)/debian/publish
+PKG_DIR := $(CURDIR)/debian/assetto-server
+GEN_DIR := $(CURDIR)/debian/generated
+
+# MinVer reads the version from git tags, so builds must run from the git repository
+# Deferred so that dotnet msbuild only runs after the restore done by dotnet publish
+DEB_VERSION_FROM_GIT = $(subst -,~,$(shell dotnet msbuild AssettoServer/AssettoServer.csproj -nologo -t:MinVer -getProperty:PackageVersion))
+
+%:
+	dh $@ --with installsysusers
+
+override_dh_auto_build:
+	rm -rf $(PUBLISH_DIR)
+	dotnet publish AssettoServer.slnx \
+		-c Release \
+		-r $(DOTNET_RID) \
+		--no-self-contained \
+		-p:PublishBaseDir=$(PUBLISH_DIR)/
+	rm -rf $(GEN_DIR) && mkdir -p $(GEN_DIR)
+	cd $(GEN_DIR) && $(PUBLISH_DIR)/AssettoServer generate-config
+	cd $(GEN_DIR) && $(PUBLISH_DIR)/AssettoServer new-preset default
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	dotnet test AssettoServer.Tests/AssettoServer.Tests.csproj \
+		-c Release \
+		-r $(DOTNET_RID)
+endif
+
+override_dh_gencontrol:
+	dh_gencontrol -- -v$(DEB_VERSION_FROM_GIT)
+
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym -X libsteam_api.so -X steamclient.so -X AssettoServer
+
+override_dh_dwz:
+	dh_dwz --no-dwz-multifile -X libsteam_api.so -X steamclient.so -X AssettoServer
+
+override_dh_auto_install:
+	install -d $(PKG_DIR)/usr/lib/assetto-server $(PKG_DIR)/var/lib/assetto-server $(PKG_DIR)/usr/share/assetto-server
+	cp -a $(PUBLISH_DIR)/. $(PKG_DIR)/usr/lib/assetto-server/
+	rm -rf $(PKG_DIR)/usr/lib/assetto-server/cfg
+	mv $(PKG_DIR)/usr/lib/assetto-server/steam_appid.txt $(PKG_DIR)/var/lib/assetto-server/
+	mv $(PKG_DIR)/usr/lib/assetto-server/wwwroot $(PKG_DIR)/var/lib/assetto-server/
+	cp -a $(GEN_DIR)/cfg/reference $(GEN_DIR)/cfg/schemas $(PKG_DIR)/usr/share/assetto-server/
+	install -d $(PKG_DIR)/etc/assetto-server
+	cp -a $(GEN_DIR)/presets/default $(PKG_DIR)/etc/assetto-server/
+	patchelf --set-rpath /usr/lib/assetto-server $(PKG_DIR)/usr/lib/assetto-server/libsteam_api.so
+	find $(PKG_DIR)/usr/lib/assetto-server -name '*.dll' -exec chmod 0644 {} +

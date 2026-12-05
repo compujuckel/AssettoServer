@@ -19,6 +19,7 @@ LogsDirectory=%p
 CacheDirectory=%p
 Restart=on-failure
 RestartSec=5
+RestartPreventExitStatus=CONFIG
 
 [Install]
 WantedBy=assetto-server.target

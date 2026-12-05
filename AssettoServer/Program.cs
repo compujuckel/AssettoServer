@@ -30,6 +30,9 @@ public static class Program
 #else
     public static readonly bool IsDebugBuild = false;
 #endif
+
+    internal static int ExitCode { get; set; }
+    internal const int ConfigurationErrorExitCode = 78; // EX_CONFIG from sysexits.h
     
     private class Options
     {
@@ -75,7 +78,7 @@ public static class Program
         var useVerboseLoggingOption = new Option<bool>("--verbose") { Description = "Change log level to verbose" };
         var useRandomPresetOption = new Option<bool>("--use-random-preset", "-r") { Description = "Use a random available configuration preset" };
 
-        var rootCommand = new RootCommand();
+        var rootCommand = new RootCommand("Custom Assetto Corsa server with focus on freeroam");
         rootCommand.Options.Add(presetOption);
         rootCommand.Options.Add(serverCfgPathOption);
         rootCommand.Options.Add(entryListPathOption);
@@ -98,7 +101,7 @@ public static class Program
                 UseVerboseLogging = parseResult.GetValue(useVerboseLoggingOption),
                 UseRandomPreset = parseResult.GetValue(useRandomPresetOption),
             });
-            return 0;
+            return ExitCode;
         });
 
         return rootCommand;

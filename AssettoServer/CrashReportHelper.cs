@@ -4,10 +4,13 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using AssettoServer.Server.Configuration;
+using IniParser.Exceptions;
 using Scriban;
 using Serilog;
+using YamlDotNet.Core;
 
 namespace AssettoServer;
 
@@ -24,6 +27,11 @@ public static partial class CrashReportHelper
     {
         Log.Fatal(ex, "Fatal exception occurred");
         string? crashReportPath = null;
+
+        if (IsConfigurationError(ex))
+        {
+            Program.ExitCode = Program.ConfigurationErrorExitCode;
+        }
 
         var configLocations = Program.ConfigurationLocations;
         if (configLocations != null)
@@ -42,6 +50,16 @@ public static partial class CrashReportHelper
         ExceptionHelper.PrintExceptionHelp(ex, Program.IsContentManager, crashReportPath);
     }
     
+    private static bool IsConfigurationError(Exception ex)
+    {
+        return ex switch
+        {
+            ConfigurationException or ConfigurationParsingException or ParsingException or YamlException or JsonException => true,
+            AggregateException aggregateException => aggregateException.InnerExceptions.Any(IsConfigurationError),
+            _ => ex.InnerException != null && IsConfigurationError(ex.InnerException)
+        };
+    }
+
     public static string GenerateCrashReport(ConfigurationLocations locations, Exception exception)
     {
         Template template;

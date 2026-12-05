@@ -51,7 +51,6 @@ override_dh_dwz:
 override_dh_auto_install:
 	install -d $(PKG_DIR)/usr/lib/assetto-server $(PKG_DIR)/usr/share/assetto-server $(PKG_DIR)/usr/share/factory/var/lib/assetto-server $(PKG_DIR)/usr/share/factory/etc/assetto-server
 	cp -a $(PUBLISH_DIR)/. $(PKG_DIR)/usr/lib/assetto-server/
-	rm -rf $(PKG_DIR)/usr/lib/assetto-server/cfg
 	mv $(PKG_DIR)/usr/lib/assetto-server/steam_appid.txt $(PKG_DIR)/usr/share/factory/var/lib/assetto-server/
 	mv $(PKG_DIR)/usr/lib/assetto-server/wwwroot $(PKG_DIR)/usr/share/factory/var/lib/assetto-server/
 	$(PUBLISH_DIR)/AssettoServer generate-config --path $(PKG_DIR)/usr/share/assetto-server

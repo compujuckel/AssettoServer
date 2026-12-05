@@ -7,9 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using AssettoServer.CliCommands;
 using AssettoServer.Server.Configuration;
-using AssettoServer.Server.Configuration.Extra;
-using AssettoServer.Server.Plugin;
 using AssettoServer.Utils;
 using Autofac.Extensions.DependencyInjection;
 using DotNext.Collections.Generic;
@@ -69,27 +68,33 @@ public static class Program
 
     private static RootCommand CreateRootCommand()
     {
-        var configOptions = CreateConfigurationOptions();
+        var presetOption = new Option<string?>("--preset", "-p") { Description = "Configuration preset" };
+        var serverCfgPathOption = new Option<string?>("-c") { Description = "Path to server configuration" };
+        var entryListPathOption = new Option<string?>("-e") { Description = "Path to entry list" };
+        var loadPluginsFromWorkdirOption = new Option<bool>("--plugins-from-workdir") { Description = "Additionally load plugins from working directory" };
         var useVerboseLoggingOption = new Option<bool>("--verbose") { Description = "Change log level to verbose" };
         var useRandomPresetOption = new Option<bool>("--use-random-preset", "-r") { Description = "Use a random available configuration preset" };
 
         var rootCommand = new RootCommand();
-        AddConfigurationOptions(rootCommand, configOptions);
+        rootCommand.Options.Add(presetOption);
+        rootCommand.Options.Add(serverCfgPathOption);
+        rootCommand.Options.Add(entryListPathOption);
+        rootCommand.Options.Add(loadPluginsFromWorkdirOption);
         rootCommand.Options.Add(useVerboseLoggingOption);
         rootCommand.Options.Add(useRandomPresetOption);
 
         rootCommand.Subcommands.Add(FastLaneCommand.CreateCommand());
-        rootCommand.Subcommands.Add(CreateGenerateConfigCommand());
-        rootCommand.Subcommands.Add(CreateNewPresetCommand());
+        rootCommand.Subcommands.Add(GenerateConfigCommand.CreateCommand());
+        rootCommand.Subcommands.Add(NewPresetCommand.CreateCommand());
 
         rootCommand.SetAction(async (parseResult, _) =>
         {
             await RunAsync(new Options
             {
-                Preset = parseResult.GetValue(configOptions.Preset) ?? "",
-                ServerCfgPath = parseResult.GetValue(configOptions.ServerCfgPath) ?? "",
-                EntryListPath = parseResult.GetValue(configOptions.EntryListPath) ?? "",
-                LoadPluginsFromWorkdir = parseResult.GetValue(configOptions.LoadPluginsFromWorkdir),
+                Preset = parseResult.GetValue(presetOption) ?? "",
+                ServerCfgPath = parseResult.GetValue(serverCfgPathOption) ?? "",
+                EntryListPath = parseResult.GetValue(entryListPathOption) ?? "",
+                LoadPluginsFromWorkdir = parseResult.GetValue(loadPluginsFromWorkdirOption),
                 UseVerboseLogging = parseResult.GetValue(useVerboseLoggingOption),
                 UseRandomPreset = parseResult.GetValue(useRandomPresetOption),
             });
@@ -97,123 +102,6 @@ public static class Program
         });
 
         return rootCommand;
-    }
-
-    private sealed record ConfigurationOptions(
-        Option<string?> Preset,
-        Option<string?> ServerCfgPath,
-        Option<string?> EntryListPath,
-        Option<bool> LoadPluginsFromWorkdir);
-
-    private static ConfigurationOptions CreateConfigurationOptions()
-    {
-        return new ConfigurationOptions(
-            new Option<string?>("--preset", "-p") { Description = "Configuration preset" },
-            new Option<string?>("-c") { Description = "Path to server configuration" },
-            new Option<string?>("-e") { Description = "Path to entry list" },
-            new Option<bool>("--plugins-from-workdir") { Description = "Additionally load plugins from working directory" });
-    }
-
-    private static void AddConfigurationOptions(Command command, ConfigurationOptions options)
-    {
-        command.Options.Add(options.Preset);
-        command.Options.Add(options.ServerCfgPath);
-        command.Options.Add(options.EntryListPath);
-        command.Options.Add(options.LoadPluginsFromWorkdir);
-    }
-
-    private static Command CreateGenerateConfigCommand()
-    {
-        var configOptions = CreateConfigurationOptions();
-
-        var command = new Command("generate-config", "Generate configuration file for all installed plugins");
-        AddConfigurationOptions(command, configOptions);
-
-        command.SetAction((parseResult, _) =>
-        {
-            GenerateConfigs(
-                parseResult.GetValue(configOptions.Preset),
-                parseResult.GetValue(configOptions.ServerCfgPath),
-                parseResult.GetValue(configOptions.EntryListPath),
-                parseResult.GetValue(configOptions.LoadPluginsFromWorkdir));
-            return Task.FromResult(0);
-        });
-
-        return command;
-    }
-
-    private static Command CreateNewPresetCommand()
-    {
-        var nameArgument = new Argument<string>("name") { Description = "Name of the new preset", Arity = ArgumentArity.ExactlyOne };
-        var pathOption = new Option<string?>("--path") { Description = "Directory to create the preset in (default: presets)" };
-
-        var command = new Command("new-preset", "Create a new configuration preset with the default server configuration, entry list and extra configuration");
-        command.Arguments.Add(nameArgument);
-        command.Options.Add(pathOption);
-
-        command.SetAction((parseResult, _) =>
-        {
-            var result = CreateNewPreset(
-                parseResult.GetRequiredValue(nameArgument),
-                parseResult.GetValue(pathOption) ?? "presets");
-            return Task.FromResult(result);
-        });
-
-        return command;
-    }
-
-    private static int CreateNewPreset(string name, string path)
-    {
-        Logging.CreateLogger(IsContentManager, name, false);
-
-        var presetDirectory = Path.Join(path, name);
-        if (Directory.Exists(presetDirectory) && Directory.EnumerateFileSystemEntries(presetDirectory).Any())
-        {
-            Log.Error("Preset directory {Path} already exists and is not empty", presetDirectory);
-            return 1;
-        }
-
-        Directory.CreateDirectory(presetDirectory);
-
-        var serverCfgPath = Path.Join(presetDirectory, "server_cfg.ini");
-        using (var serverCfg = EmbeddedResources.Configuration.Server_cfg.Ini.GetStream())
-        using (var outFile = File.Create(serverCfgPath))
-        {
-            serverCfg.CopyTo(outFile);
-        }
-
-        var entryListPath = Path.Join(presetDirectory, "entry_list.ini");
-        using (var entryList = EmbeddedResources.Configuration.Entry_list.Ini.GetStream())
-        using (var outFile = File.Create(entryListPath))
-        {
-            entryList.CopyTo(outFile);
-        }
-
-        var extraCfgPath = Path.Join(presetDirectory, "extra_cfg.yml");
-        var extraCfgSchemaPath = ConfigurationSchemaGenerator.WriteExtraCfgSchema();
-        using (var extraCfg = File.CreateText(extraCfgPath))
-        {
-            ConfigurationSchemaGenerator.WriteModeLine(extraCfg, presetDirectory, extraCfgSchemaPath);
-            new ACExtraConfiguration().ToStream(extraCfg);
-        }
-
-        Log.Information("Preset {Name} created in {Path}", name, presetDirectory);
-        return 0;
-    }
-
-    private static void GenerateConfigs(string? preset, string? serverCfgPath, string? entryListPath, bool loadPluginsFromWorkdir)
-    {
-        ConfigurationLocations = ConfigurationLocations.FromOptions(preset, serverCfgPath, entryListPath);
-
-        Logging.CreateLogger(IsContentManager, preset, false);
-
-        var config = new ACServerConfiguration(preset, ConfigurationLocations, loadPluginsFromWorkdir, portOverrides: null);
-
-        var loader = new ACPluginLoader(loadPluginsFromWorkdir);
-        loader.LoadPlugins(loader.AvailablePlugins.Select(p => p.Key).ToList());
-        config.LoadPluginConfiguration(loader, null);
-
-        Log.Information("Plugin configuration generated in {Path}", config.BaseFolder);
     }
 
     private static async Task RunAsync(Options options)

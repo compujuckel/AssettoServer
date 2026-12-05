@@ -27,6 +27,14 @@ internal static class Logging
         }
     }
 
+    internal static void CreateCliLogger()
+    {
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Debug()
+            .WriteTo.Console()
+            .CreateLogger();
+    }
+
     private static void CreateLokiLogger(bool isContentManager, string? preset, LokiSettings lokiSettings, bool useVerboseLogging, bool redactIpAddresses)
     {
         Log.Logger = BaseLoggerConfiguration(isContentManager, preset, useVerboseLogging, redactIpAddresses)

@@ -15,26 +15,24 @@ namespace AssettoServer.Server.Configuration;
 
 internal class ConfigurationSchemaGenerator : JsonSchemaGenerator, ISchemaProcessor
 {
-    private const string SchemaBasePath = "cfg/schemas";
-
     private ConfigurationSchemaGenerator(JsonSchemaGeneratorSettings settings) : base(settings)
     {
     }
 
-    public static string WritePluginConfigurationSchema(LoadedPlugin plugin)
+    public static string WritePluginConfigurationSchema(LoadedPlugin plugin, string baseFolder = "cfg/schemas")
     {
         if (!plugin.HasConfiguration) throw new InvalidOperationException("Plugin has no configuration");
-        return WriteSchema(plugin.ConfigurationType, plugin.SchemaFileName);
+        return WriteSchema(plugin.ConfigurationType, plugin.SchemaFileName, baseFolder);
     }
 
-    public static string WriteExtraCfgSchema() => WriteSchema(typeof(ACExtraConfiguration), "extra_cfg.schema.json");
+    public static string WriteExtraCfgSchema(string baseFolder = "cfg/schemas") => WriteSchema(typeof(ACExtraConfiguration), "extra_cfg.schema.json", baseFolder);
 
-    private static string WriteSchema(Type type, string filename)
+    private static string WriteSchema(Type type, string filename, string baseFolder)
     {
-        Directory.CreateDirectory(SchemaBasePath);
+        Directory.CreateDirectory(baseFolder);
         
         var schema = GenerateSchema(type);
-        var path = Path.Join(SchemaBasePath, filename);
+        var path = Path.Join(baseFolder, filename);
         File.WriteAllText(path, schema);
         return path;
     }
@@ -104,9 +102,10 @@ internal class ConfigurationSchemaGenerator : JsonSchemaGenerator, ISchemaProces
         }
     }
 
-    public static void WriteModeLine(StreamWriter writer, string baseFolder, string schemaPath)
+    public static void WriteModeLine(StreamWriter writer, string schemaPath, string? baseFolder = null)
     {
-        writer.WriteLine($"# yaml-language-server: $schema={Path.GetRelativePath(baseFolder, schemaPath)}");
+        var path = baseFolder == null ? schemaPath : Path.GetRelativePath(baseFolder, schemaPath);
+        writer.WriteLine($"# yaml-language-server: $schema={path}");
         writer.WriteLine();
     }
 }

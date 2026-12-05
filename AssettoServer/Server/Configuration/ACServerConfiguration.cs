@@ -321,7 +321,7 @@ public partial class ACServerConfiguration
                         .WithEventEmitter(next => new YamlFlowStyleEmitter<Vector3>(next))
                         .Build();
                     using var file = File.CreateText(configPath);
-                    ConfigurationSchemaGenerator.WriteModeLine(file, BaseFolder, schemaPath);
+                    ConfigurationSchemaGenerator.WriteModeLine(file, schemaPath, BaseFolder);
                     var configObj = Activator.CreateInstance(plugin.ConfigurationType)!;
                     serializer.Serialize(file, configObj, plugin.ConfigurationType);
                 }
@@ -372,7 +372,7 @@ public partial class ACServerConfiguration
             if (!File.Exists(path))
             {
                 using var file = File.CreateText(path);
-                ConfigurationSchemaGenerator.WriteModeLine(file, BaseFolder, schemaPath);
+                ConfigurationSchemaGenerator.WriteModeLine(file, schemaPath, BaseFolder);
                 new ACExtraConfiguration().ToStream(file);
             }
 

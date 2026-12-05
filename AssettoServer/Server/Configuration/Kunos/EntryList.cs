@@ -38,8 +38,8 @@ public class EntryList
     
     public static EntryList FromFile(string path)
     {
-        var parser = new FileIniDataParser();
-        IniData data = parser.ReadFile(path);
+        var parser = new LaxFileIniDataParser();
+        var data = parser.ReadFile(path);
         var res = data.DeserializeObject<EntryList>();
 
         int skippedIndex = -1;

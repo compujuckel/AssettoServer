@@ -1,7 +1,6 @@
 using System.Collections.Generic;
+using System.Text;
 using AssettoServer.Utils;
-using IniParser;
-using IniParser.Model;
 using JetBrains.Annotations;
 
 namespace AssettoServer.Server.Configuration.Kunos;
@@ -21,8 +20,8 @@ public class CarSetups
 
     public static CarSetup FromFile(string path)
     {
-        var parser = new FileIniDataParser();
-        IniData data = parser.ReadFile(path);
+        var parser = new LaxFileIniDataParser();
+        var data = parser.ReadFile(path);
         var setup = data.DeserializeObject<CarSetup>();
 
         foreach (var setting in data.Sections)

@@ -60,8 +60,8 @@ public class ServerConfiguration
 
     public static ServerConfiguration FromFile(string path)
     {
-        var parser = new FileIniDataParser();
-        IniData data = parser.ReadFile(path);
+        var parser = new LaxFileIniDataParser();
+        var data = parser.ReadFile(path);
         return data.DeserializeObject<ServerConfiguration>();
     }
 

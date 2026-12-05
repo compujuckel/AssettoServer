@@ -2,7 +2,7 @@
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
-using IniParser;
+using AssettoServer.Utils;
 using Serilog;
 
 namespace AssettoServer.Server.TrackParams;
@@ -55,8 +55,8 @@ public class IniTrackParamsProvider : ITrackParamsProvider
         if (!File.Exists(TrackParamsPath)) return null;
             
         var cleanTrack = track.Substring(track.LastIndexOf('/') + 1);
-            
-        var parser = new FileIniDataParser();
+
+        var parser = new LaxFileIniDataParser();
         var data = parser.ReadFile(TrackParamsPath);
 
         if (data.Sections.ContainsSection(cleanTrack))

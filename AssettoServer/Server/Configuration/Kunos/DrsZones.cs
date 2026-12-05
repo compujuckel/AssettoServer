@@ -1,8 +1,6 @@
 ﻿using System.Collections.Generic;
 using AssettoServer.Shared.Model;
 using AssettoServer.Utils;
-using IniParser;
-using IniParser.Model;
 using JetBrains.Annotations;
 
 namespace AssettoServer.Server.Configuration.Kunos;
@@ -22,8 +20,8 @@ public class DrsZones
     
     public static DrsZones FromFile(string path)
     {
-        var parser = new FileIniDataParser();
-        IniData data = parser.ReadFile(path);
+        var parser = new LaxFileIniDataParser();
+        var data = parser.ReadFile(path);
         return data.DeserializeObject<DrsZones>();
     }
 }

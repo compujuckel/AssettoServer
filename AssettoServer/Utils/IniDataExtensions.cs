@@ -33,7 +33,7 @@ public static class IniDataExtensions
 
                 if (!string.IsNullOrEmpty(iniFieldValue))
                 {
-                    iniFieldValue = iniFieldValue.Split(" ;")[0].TrimEnd();
+                    iniFieldValue = iniFieldValue.Split([" ;", " #"], StringSplitOptions.None)[0].TrimEnd();
                 
                     Log.Verbose("{Section}.{Key}={Value}", iniFieldAttribute.Section ?? section, iniFieldAttribute.Key, iniFieldValue);
                 

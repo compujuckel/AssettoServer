@@ -1,0 +1,5 @@
+[Unit]
+Description=AssettoServer instances
+
+[Install]
+WantedBy=multi-user.target

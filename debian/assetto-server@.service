@@ -2,7 +2,10 @@
 Description=AssettoServer (preset %i)
 After=network-online.target
 Wants=network-online.target
+PartOf=assetto-server.target
 Documentation=https://assettoserver.org/
+ConditionPathIsDirectory=/etc/%p/%i
+ConditionPathExists=!/etc/%p/%i/disabled
 
 [Service]
 Type=notify
@@ -18,5 +21,5 @@ Restart=on-failure
 RestartSec=5
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=assetto-server.target
 DefaultInstance=default

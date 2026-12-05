@@ -20,3 +20,6 @@ assetto-server: package-contains-documentation-outside-usr-share-doc
 
 # Plugin static assets are served from <plugin dir>/wwwroot and must stay with the plugin
 assetto-server: image-file-in-usr-lib
+
+# Template units are wanted by our own target, so that target can be used to start/stop all instances at once
+assetto-server: systemd-service-file-refers-to-unusual-wantedby-target assetto-server.target [usr/lib/systemd/system/assetto-server@.service]

@@ -53,13 +53,13 @@ override_dh_dwz:
 	dh_dwz --no-dwz-multifile -X libsteam_api.so -X steamclient.so -X AssettoServer
 
 override_dh_auto_install:
-	install -d $(PKG_DIR)/usr/lib/assetto-server $(PKG_DIR)/var/lib/assetto-server $(PKG_DIR)/usr/share/assetto-server
+	install -d $(PKG_DIR)/usr/lib/assetto-server $(PKG_DIR)/usr/share/assetto-server $(PKG_DIR)/usr/share/factory/var/lib/assetto-server $(PKG_DIR)/usr/share/factory/etc/assetto-server
 	cp -a $(PUBLISH_DIR)/. $(PKG_DIR)/usr/lib/assetto-server/
 	rm -rf $(PKG_DIR)/usr/lib/assetto-server/cfg
-	mv $(PKG_DIR)/usr/lib/assetto-server/steam_appid.txt $(PKG_DIR)/var/lib/assetto-server/
-	mv $(PKG_DIR)/usr/lib/assetto-server/wwwroot $(PKG_DIR)/var/lib/assetto-server/
+	mv $(PKG_DIR)/usr/lib/assetto-server/steam_appid.txt $(PKG_DIR)/usr/share/factory/var/lib/assetto-server/
+	mv $(PKG_DIR)/usr/lib/assetto-server/wwwroot $(PKG_DIR)/usr/share/factory/var/lib/assetto-server/
 	cp -a $(GEN_DIR)/cfg/reference $(GEN_DIR)/cfg/schemas $(PKG_DIR)/usr/share/assetto-server/
-	install -d $(PKG_DIR)/etc/assetto-server
-	cp -a $(GEN_DIR)/presets/default $(PKG_DIR)/etc/assetto-server/
+	cp -a $(GEN_DIR)/presets/default $(PKG_DIR)/usr/share/factory/etc/assetto-server/
+	install -D -m 0755 $(CURDIR)/debian/assetto-server-generator $(PKG_DIR)/usr/lib/systemd/system-generators/assetto-server-generator
 	patchelf --set-rpath /usr/lib/assetto-server $(PKG_DIR)/usr/lib/assetto-server/libsteam_api.so
 	find $(PKG_DIR)/usr/lib/assetto-server -name '*.dll' -exec chmod 0644 {} +

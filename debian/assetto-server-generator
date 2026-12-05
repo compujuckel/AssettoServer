@@ -1,0 +1,32 @@
+#!/bin/sh
+# systemd generator: enables assetto-server@<name>.service for every preset
+# directory in /etc/assetto-server, so the instances are started through
+# assetto-server.target.
+#
+# To disable this generator, mask it:
+#   ln -s /dev/null /etc/systemd/system-generators/assetto-server-generator
+# followed by "systemctl daemon-reload".
+
+set -eu
+
+normal_dir="${1:-/run/systemd/generator}"
+config_dir="${ASSETTO_SERVER_CONFIG_DIR:-/etc/assetto-server}"
+template="/usr/lib/systemd/system/assetto-server@.service"
+wants_dir="$normal_dir/assetto-server.target.wants"
+
+[ -d "$config_dir" ] || exit 0
+
+for preset in "$config_dir"/*/; do
+    [ -d "$preset" ] || continue
+    name=$(basename "$preset")
+    case "$name" in
+        ""|*[!A-Za-z0-9_.:-]*)
+            echo "assetto-server-generator: skipping preset directory '$name' with unsupported characters" >&2
+            continue
+            ;;
+    esac
+    mkdir -p "$wants_dir"
+    ln -sf "$template" "$wants_dir/assetto-server@$name.service"
+done
+
+exit 0

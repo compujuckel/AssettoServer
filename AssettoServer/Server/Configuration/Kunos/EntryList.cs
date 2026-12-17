@@ -24,16 +24,22 @@ public class EntryList
         [IniField("DRIVERNAME")] public string? DriverName { get; init; }
         [IniField("TEAM")] public string? Team { get; init; }        
         [IniField("FIXED_SETUP")] public string? FixedSetup { get; init; } = null;
-        [IniField("GUID")] public string Guid { get; init; } = "";
+
+        [IniField("GUID")]
+        public string Guid
+        {
+            get;
+            init
+            {
+                field = value;
+                AllowedGuids = !string.IsNullOrWhiteSpace(Guid) ? Guid.Split(';').Select(ulong.Parse).ToList() : [];
+            }
+        } = "";
+
         [IniField("AI")] public AiMode AiMode { get; internal set; } = AiMode.None;
         [IniField("LEGAL_TYRES")] public string? LegalTyres { get; init; }
 
-        public List<ulong> AllowedGuids { get; init; }
-        
-        public Entry()
-        {
-            AllowedGuids = !string.IsNullOrWhiteSpace(Guid) ? Guid.Split(';').Select(ulong.Parse).ToList() : [];
-        }
+        public List<ulong> AllowedGuids { get; init; } = [];
     }
     
     public static EntryList FromFile(string path)

@@ -6,7 +6,7 @@ Files: *
 Copyright: Copyright (C)  2026 Niewiarowski, compujuckel
 License: AGPL-3+
 
-Files: usr/lib/assettoserver/libsteam_api.so usr/lib/assettoserver/steamclient.so
+Files: usr/lib/assetto-server/libsteam_api.so usr/lib/assetto-server/steamclient.so
 Copyright: Valve Corporation
 License: Steamworks-SDK
  This package redistributes proprietary binaries of the Steamworks SDK
